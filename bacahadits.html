@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HADITS</title>
+    <link href="src/output.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+    />
+  </head>
+  <body
+    class="bg-gray-100 dark:bg-gray-900 flex items-center justify-center min-h-screen p-4"
+  >
+    <!-- Header -->
+    <header
+      class="fixed top-0 left-0 right-0 z-50 bg-[#e6f2e6] dark:bg-gray-800 shadow-md"
+    >
+      <div
+        class="max-w-6xl mx-auto flex items-center justify-between px-4 py-3"
+      >
+        <!-- Tombol Kembali -->
+        <a
+          href="index.html"
+          class="flex items-center text-gray-700 hover:text-green-700 transition"
+        >
+          <span class="material-symbols-outlined text-[22px] dark:text-white"
+            >arrow_back_ios</span
+          >
+        </a>
+
+        <!-- Judul -->
+        <h1
+          class="text-shadow-lg sm:text-xl font-semibold text-gray-800 dark:text-white tracking-wide"
+        >
+          Daftar Hadits
+        </h1>
+
+        <!-- Placeholder kanan (misal untuk dark mode atau profil nanti) -->
+        <div class="w-6 h-6 sm:w-8 sm:h-8"></div>
+      </div>
+    </header>
+
+    <div class="container mx-auto py-8 px-4 max-w-4xl">
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+        <h1 class="text-3xl font-bold mb-6 text-center text-green-800">
+          🕌 Pencari Hadits
+        </h1>
+
+        <div class="mb-4">
+          <label
+            for="book"
+            class="block mb-2 font-semibold text-gray-700 dark:text-white"
+            >Pilih Kitab Hadits:</label
+          >
+          <select
+            id="book"
+            class="w-full p-3 dark:bg-gray-800 dark:text-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          >
+            <option value="">-- Pilih Kitab --</option>
+            <option value="abu-daud">HR. Abu Daud (4419 hadits)</option>
+            <option value="ahmad">HR. Ahmad (4305 hadits)</option>
+            <option value="bukhari">HR. Bukhari (6638 hadits)</option>
+            <option value="darimi">HR. Darimi (2949 hadits)</option>
+            <option value="ibnu-majah">HR. Ibnu Majah (4285 hadits)</option>
+            <option value="malik">HR. Malik (1587 hadits)</option>
+            <option value="muslim">HR. Muslim (4930 hadits)</option>
+            <option value="nasai">HR. Nasai (5364 hadits)</option>
+            <option value="tirmidzi">HR. Tirmidzi (3625 hadits)</option>
+          </select>
+        </div>
+
+        <div class="mb-6">
+          <label
+            for="hadithNumber"
+            class="block mb-2 font-semibold text-gray-700 dark:text-white"
+            >Nomor Hadits:</label
+          >
+          <input
+            class="w-full p-3 dark:bg-gray-800 dark:text-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            type="number"
+            id="hadithNumber"
+            min="1"
+            placeholder="Masukkan nomor hadits (contoh: 1)"
+          />
+        </div>
+
+        <button
+          id="fetchHadithBtn"
+          class="w-full bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition duration-200 font-semibold shadow-md"
+        >
+          🔍 Cari Hadits
+        </button>
+
+        <!-- Loading indicator -->
+        <div id="loading" class="hidden mt-6 text-center">
+          <div
+            class="loading inline-block w-8 h-8 border-4 border-green-200 border-t-green-600 rounded-full"
+          ></div>
+          <p class="mt-2 text-gray-600">Mengambil hadits...</p>
+        </div>
+
+        <!-- Error message -->
+        <div
+          id="error"
+          class="hidden mt-6 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg"
+        >
+          <div class="flex items-center">
+            <span class="mr-2">⚠️</span>
+            <span id="error-message"></span>
+          </div>
+        </div>
+
+        <!-- Hadith display -->
+        <div id="hadith-container" class="hidden mt-8 dark:bg-gray-800">
+          <div class="rounded-lg p-6 border-l-4 border-green-500">
+            <!-- Hadith source info -->
+            <div class="mb-4 pb-3 border-b border-gray-200 dark:bg-gray-800">
+              <h3
+                id="hadith-source"
+                class="text-lg font-semibold text-green-800 dark:text-white"
+              ></h3>
+            </div>
+
+            <!-- Arabic text -->
+            <div
+              class="mb-6 font-arabic bg-white text-gray-700 dark:bg-gray-800 dark:text-white"
+            >
+              <h4 class="text-sm font-semibold mb-2">النص العربي:</h4>
+              <p
+                id="hadith-arab"
+                class="hadith-text text-xl text-right font-serif leading-loose p-4 rounded-lg border"
+              ></p>
+            </div>
+
+            <!-- Indonesian translation -->
+            <div
+              class="bg-white text-gray-700 dark:bg-gray-800 dark:text-white"
+            >
+              <h4 class="text-sm font-semibold mb-2">Terjemahan:</h4>
+              <p
+                id="hadith-id"
+                class="hadith-text text-shadow-xl leading-relaxed p-4 rounded-lg border"
+              ></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Ambil semua elemen yang diperlukan
+      const btn = document.getElementById("fetchHadithBtn");
+      const bookSelect = document.getElementById("book");
+      const numberInput = document.getElementById("hadithNumber");
+      const loadingDiv = document.getElementById("loading");
+      const errorDiv = document.getElementById("error");
+      const errorMessage = document.getElementById("error-message");
+      const hadithContainer = document.getElementById("hadith-container");
+      const hadithArab = document.getElementById("hadith-arab");
+      const hadithId = document.getElementById("hadith-id");
+      const hadithSource = document.getElementById("hadith-source");
+
+      function showLoading() {
+        loadingDiv.classList.remove("hidden");
+        errorDiv.classList.add("hidden");
+        hadithContainer.classList.add("hidden");
+        btn.disabled = true;
+        btn.textContent = "Mencari...";
+      }
+
+      function hideLoading() {
+        loadingDiv.classList.add("hidden");
+        btn.disabled = false;
+        btn.textContent = "🔍 Cari Hadits";
+      }
+
+      function showError(message) {
+        hideLoading();
+        errorMessage.textContent = message;
+        errorDiv.classList.remove("hidden");
+        hadithContainer.classList.add("hidden");
+      }
+
+      function displayHadith(data, bookName, number) {
+        hideLoading();
+        errorDiv.classList.add("hidden");
+
+        const contents = data.contents;
+        hadithSource.textContent = `${data.name} - Hadits No. ${contents.number}`;
+        hadithArab.textContent = contents.arab;
+        hadithId.textContent = contents.id;
+
+        hadithContainer.classList.remove("hidden");
+
+        hadithContainer.scrollIntoView({ behavior: "smooth" });
+      }
+
+      async function fetchHadith(book, number) {
+        const url = `https://api.hadith.gading.dev/books/${book}/${number}`;
+        showLoading();
+
+        try {
+          const response = await fetch(url);
+          const data = await response.json();
+
+          if (data.code === 200 && data.data && data.data.contents) {
+            displayHadith(data.data, book, number);
+          } else {
+            showError(
+              `Hadits tidak ditemukan. ${
+                data.message || "Periksa nomor hadits yang Anda masukkan."
+              }`
+            );
+          }
+        } catch (error) {
+          console.error("Error fetching hadith:", error);
+          showError(
+            "Terjadi kesalahan saat mengambil data hadits. Periksa koneksi internet Anda."
+          );
+        }
+      }
+
+      function validateAndFetch() {
+        const book = bookSelect.value;
+        const number = parseInt(numberInput.value);
+
+        if (!book) {
+          showError("Silakan pilih kitab hadits terlebih dahulu!");
+          return;
+        }
+
+        if (!number || number <= 0) {
+          showError("Masukkan nomor hadits yang valid (angka positif)!");
+          return;
+        }
+
+        fetchHadith(book, number);
+      }
+
+      btn.addEventListener("click", validateAndFetch);
+
+      numberInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          validateAndFetch();
+        }
+      });
+
+      bookSelect.addEventListener("change", () => {
+        if (bookSelect.value) {
+          numberInput.focus();
+        }
+      });
+
+      // Dark Mode
+      const darkToggle = document.querySelector("#dark-toggle");
+      const html = document.querySelector("html");
+      // 🔁 Saat halaman dimuat, cek preferensi
+      if (localStorage.getItem("theme") === "dark") {
+        html.classList.add("dark");
+        darkToggle.checked = true;
+      }
+    </script>
+
+    <style>
+      /* Font Arabic via Google Fonts Amiri */
+      @import url("https://fonts.googleapis.com/css2?family=Amiri&display=swap");
+      .font-arabic {
+        font-family: "Amiri", serif;
+      }
+    </style>
+  </body>
+</html>

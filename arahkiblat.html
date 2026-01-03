@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arah Kiblat</title>
+    <link href="src/output.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+  </head>
+
+  <body class="bg-white dark:bg-gray-900">
+    <!-- Header -->
+    <header
+      class="fixed top-0 left-0 right-0 bg-[#e6f2e6] dark:bg-gray-800 shadow-md z-50"
+    >
+      <div
+        class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between"
+      >
+        <a href="index.html" class="text-black dark:text-white">
+          <span class="material-symbols-outlined text-2xl">arrow_back_ios</span>
+        </a>
+        <div class="text-center text-gray-800 dark:text-white font-semibold">
+          <h1>Arah Kiblat</h1>
+        </div>
+        <div class="flex items-center gap-4">
+          <span
+            class="material-symbols-outlined text-2xl text-black dark:text-white"
+            >bookmark</span
+          >
+        </div>
+      </div>
+    </header>
+
+    <!-- Map Container -->
+    <div class="mt-8">
+      <!-- offset dari header -->
+      <div id="map" class="h-screen w-full relative z-10"></div>
+      <img
+        id="arrow"
+        src="src/img/icons8-select-cursor-48.png"
+        alt="Arrow"
+        class="w-12 h-12 absolute z-[1000] transition-transform duration-200 ease-out"
+        style="top: 50%; left: 50%; transform: translate(-50%, -50%)"
+      />
+    </div>
+
+    <!-- Script -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+      const kaabaLat = 21.4225;
+      const kaabaLon = 39.8262;
+      const arrow = document.getElementById("arrow");
+
+      let map, userMarker, qiblaLine;
+
+      function calculateQiblaDirection(lat1, lon1) {
+        const dLon = ((kaabaLon - lon1) * Math.PI) / 180;
+        lat1 = (lat1 * Math.PI) / 180;
+        const lat2 = (kaabaLat * Math.PI) / 180;
+
+        const y = Math.sin(dLon) * Math.cos(lat2);
+        const x =
+          Math.cos(lat1) * Math.sin(lat2) -
+          Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+
+        let brng = Math.atan2(y, x);
+        brng = (brng * 180) / Math.PI;
+        return (brng + 360) % 360;
+      }
+
+      // Untuk Atur Zoom in Zoom out
+      function initMap(lat, lon, qiblaAngle) {
+        map = L.map("map", {
+          zoomControl: false,
+        }).setView([lat, lon], 15);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap contributors",
+        }).addTo(map);
+
+        L.control
+          .zoom({
+            position: "bottomright", // opsi lain: topleft, bottomright, bottomleft
+          })
+          .addTo(map);
+
+        userMarker = L.marker([lat, lon])
+          .addTo(map)
+          .bindPopup("Lokasi Anda")
+          .openPopup();
+
+        qiblaLine = L.polyline(
+          [
+            [lat, lon],
+            [kaabaLat, kaabaLon],
+          ],
+          { color: "green" }
+        ).addTo(map);
+
+        rotateArrow(qiblaAngle);
+      }
+
+      function rotateArrow(angle) {
+        const normalizedAngle = ((angle % 360) + 360) % 360;
+        arrow.style.transform = `translate(-50%, -50%) rotate(${normalizedAngle}deg)`;
+      }
+
+      // Get user location once
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        const qiblaAngle = calculateQiblaDirection(lat, lon);
+        initMap(lat, lon, qiblaAngle);
+      });
+
+      // Handle device rotation
+      function handleOrientation(event) {
+        if (event.alpha !== null) {
+          navigator.geolocation.getCurrentPosition((pos) => {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            const qiblaAngle = calculateQiblaDirection(lat, lon);
+            const heading = event.alpha;
+            const angle = qiblaAngle - heading;
+            rotateArrow(angle);
+          });
+        }
+      }
+
+      // 🔐 Minta izin akses sensor (untuk iOS & Android modern)
+      if (
+        typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission === "function"
+      ) {
+        // Untuk iOS
+        DeviceOrientationEvent.requestPermission().then((response) => {
+          if (response === "granted") {
+            window.addEventListener(
+              "deviceorientation",
+              handleOrientation,
+              true
+            );
+          } else {
+            alert("Izin akses sensor ditolak.");
+          }
+        });
+      } else {
+        // Android / browser non-iOS
+        window.addEventListener("deviceorientation", handleOrientation, true);
+      }
+
+      // Dark Mode toggle support (optional future toggle element)
+      const darkToggle = document.querySelector("#dark-toggle");
+      const html = document.querySelector("html");
+      if (localStorage.getItem("theme") === "dark") {
+        html.classList.add("dark");
+        if (darkToggle) darkToggle.checked = true;
+      }
+    </script>
+  </body>
+</html>

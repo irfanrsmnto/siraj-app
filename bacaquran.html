@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Daftar Surah</title>
+    <link href="src/output.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+    />
+  </head>
+  <body
+    class="bg-white text-gray-900 dark:bg-gray-900 dark:text-white font-sans"
+  >
+    <!-- Header -->
+    <header
+      class="fixed top-0 left-0 right-0 z-50 bg-[#e6f2e6] dark:bg-gray-800 shadow-md"
+    >
+      <div
+        class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between"
+      >
+        <a href="index.html" class="text-gray-800 dark:text-white">
+          <span class="material-symbols-outlined text-2xl">arrow_back_ios</span>
+        </a>
+        <h1
+          class="text-shadow-lg sm:text-xl font-semibold text-gray-800 dark:text-white"
+        >
+          DAFTAR SURAH
+        </h1>
+        <form
+          onsubmit="return false;"
+          class="flex items-center text-center justify-center border rounded-md overflow-hidden bg-white dark:bg-gray-800 dark:text-white"
+        >
+          <input
+            id="searchInput"
+            type="text"
+            placeholder=" Cari Surah..."
+            class="pl-5 pr-3 py-2 w-40 text-sm focus:outline-none"
+          />
+          <span class="material-symbols-outlined"> search </span>
+        </form>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto py-10 mt-6 max-w-3xl">
+      <ul id="daftar-surah" class="divide-y divide-gray-200"></ul>
+    </main>
+
+    <script>
+      let dataSurah = []; // variabel global untuk simpan data
+
+      const daftar = document.getElementById("daftar-surah");
+      const searchInput = document.getElementById("searchInput");
+
+      // Fungsi render daftar surah sesuai data yang diberikan
+      function renderSurah(data) {
+        daftar.innerHTML = ""; // kosongkan dulu list
+
+        data.forEach((surah) => {
+          const li = document.createElement("li");
+
+          li.innerHTML = `
+              <a 
+                href="detilsurah.html?nomor=${surah.nomor}"
+                class="flex items-center justify-between py-3 px-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition"
+              >
+                <div>
+                  <h2 class="text-md font-semibold text-base">${surah.nomor}. ${surah.nama_latin}</h2>
+                  <p class="text-sm text-gray-600 dark:text-white">${surah.jumlah_ayat} ayat</p>
+                </div>
+                <div class="text-right text-xl">
+                  <span class="font-arabic">${surah.nama}</span>
+                </div>
+              </a>
+            `;
+
+          daftar.appendChild(li);
+        });
+      }
+
+      // Fetch data surah, simpan dan render semua data
+      fetch("https://quran-api.santrikoding.com/api/surah")
+        .then((res) => res.json())
+        .then((data) => {
+          dataSurah = data; // simpan data ke variabel global
+          renderSurah(dataSurah);
+        })
+        .catch((err) => console.error(err));
+
+      // Event listener ketika user mengetik di input search
+      searchInput.addEventListener("input", () => {
+        const query = searchInput.value.toLowerCase().trim();
+
+        if (!query) {
+          // Jika kosong, tampilkan semua
+          renderSurah(dataSurah);
+          return;
+        }
+
+        // Filter berdasarkan nomor (string) atau nama latin
+        const filtered = dataSurah.filter((surah) => {
+          return (
+            surah.nomor.toString().includes(query) ||
+            surah.nama_latin.toLowerCase().includes(query)
+          );
+        });
+
+        renderSurah(filtered);
+      });
+
+      fetch("https://quran-api.santrikoding.com/api/surah")
+        .then((res) => res.json())
+        .then((data) => {
+          const daftar = document.getElementById("daftar-surah");
+
+          data.forEach((surah) => {
+            const li = document.createElement("li");
+
+            li.innerHTML = `
+              <a 
+                href="detilsurah.html?nomor=${surah.nomor}"
+                class="flex items-center justify-between py-3 px-2 hover:bg-gray-100 rounded transition"
+              >
+                <div>
+                  <h2 class="text-md font-semibold text-base">${surah.nomor}. ${surah.nama_latin}</h2>
+                  <p class="text-sm text-gray-600">${surah.jumlah_ayat} ayat</p>
+                </div>
+                <div class="text-right text-xl">
+                  <span class="font-arabic">${surah.nama}</span>
+                </div>
+              </a>
+            `;
+
+            daftar.appendChild(li);
+          });
+        })
+        .catch((err) => console.error(err));
+
+      // Dark Mode
+      const darkToggle = document.querySelector("#dark-toggle");
+      const html = document.querySelector("html");
+      // 🔁 Saat halaman dimuat, cek preferensi
+      if (localStorage.getItem("theme") === "dark") {
+        html.classList.add("dark");
+        darkToggle.checked = true;
+      }
+    </script>
+
+    <style>
+      /* Font Arabic via Google Fonts Amiri */
+      @import url("https://fonts.googleapis.com/css2?family=Amiri&display=swap");
+      .font-arabic {
+        font-family: "Amiri", serif;
+      }
+    </style>
+  </body>
+</html>

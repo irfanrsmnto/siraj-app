@@ -1,0 +1,116 @@
+<!-- detilsurah.html -->
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Detail Surah</title>
+    <link href="src/output.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+    />
+    <!-- Arabic Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .font-arabic {
+        font-family: "Amiri", serif;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-white text-gray-900 dark:bg-gray-900 dark:text-white font-sans"
+  >
+    <!-- Header -->
+    <header
+      class="fixed top-0 left-0 right-0 z-50 bg-[#e6f2e6] dark:bg-gray-800 shadow-md"
+    >
+      <div
+        class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between"
+      >
+        <a href="bacaquran.html" class="text-black dark:text-white">
+          <span class="material-symbols-outlined text-2xl">arrow_back_ios</span>
+        </a>
+        <div id="judul-surah" class="text-center"></div>
+        <div class="flex items-center gap-4">
+          <span
+            class="material-symbols-outlined text-2xl text-black dark:text-white"
+            >bookmark</span
+          >
+        </div>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="container mx-auto max-w-2xl py-20">
+      <section
+        class="bg-white dark:bg-gray-900 rounded-lg shadow-md p-3 max-h-[75vh] overflow-auto"
+      >
+        <ol id="ayat-list" class="space-y-6"></ol>
+      </section>
+    </main>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const nomor = params.get("nomor") || "1";
+
+      function toArabicNumerals(number) {
+        const arabicDigits = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+        return number
+          .toString()
+          .split("")
+          .map((d) => arabicDigits[parseInt(d)])
+          .join("");
+      }
+
+      fetch(`https://quran-api.santrikoding.com/api/surah/${nomor}`)
+        .then((res) => res.json())
+        .then((data) => {
+          const judul = document.getElementById("judul-surah");
+          judul.innerHTML = `
+            <div class="text-lg font-semibold text-gray-800 dark:text-white">
+              Surah ${data.nama_latin}
+              <span class="text-base text-gray-600 dark:text-white">(${data.nama})</span>
+            </div>
+            <div class="text-sm text-gray-600 dark:text-white">${data.arti}</div>
+          `;
+
+          const list = document.getElementById("ayat-list");
+          data.ayat.forEach((ayat) => {
+            const li = document.createElement("li");
+            li.innerHTML = `
+              <div class="flex justify-between items-start mb-3">
+                <!-- Ayat Arab -->
+                <p class="font-arabic text-2xl text-right flex-1">${ayat.ar}</p>
+                <!-- Nomor Arab -->
+                <span class="text-xl text-gray-800 dark:text-white pl-4">${toArabicNumerals(
+                  ayat.nomor
+                )}</span>
+              </div>
+              <!-- Terjemahan -->
+              <p class="text-sm text-gray-700 dark:text-white mt-3">${ayat.idn}</p>
+              <hr class="mt-2 border-gray-200" />
+            `;
+            list.appendChild(li);
+          });
+        })
+        .catch((err) => {
+          console.error(err);
+          document.getElementById("judul-surah").textContent =
+            "Gagal memuat surah";
+        });
+
+      // Dark Mode
+      const darkToggle = document.querySelector("#dark-toggle");
+      const html = document.querySelector("html");
+      // 🔁 Saat halaman dimuat, cek preferensi
+      if (localStorage.getItem("theme") === "dark") {
+        html.classList.add("dark");
+        darkToggle.checked = true;
+      }
+    </script>
+  </body>
+</html>

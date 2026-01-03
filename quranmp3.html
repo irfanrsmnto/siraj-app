@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daftar Surah</title>
+    <link href="src/output.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+    />
+  </head>
+  <body class="bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-white">
+    <header
+      class="fixed top-0 left-0 right-0 z-50 bg-[#e6f2e6] dark:bg-gray-800 shadow-md"
+    >
+      <div
+        class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between"
+      >
+        <a href="index.html" class="text-gray-900 dark:text-white">
+          <span class="material-symbols-outlined text-2xl">arrow_back_ios</span>
+        </a>
+        <h1
+          class="text-shadow-lg sm:text-xl font-semibold text-gray-900 dark:text-white"
+        >
+          Misyari Rasyid Al-'Afasi
+        </h1>
+        <form
+          onsubmit="return false;"
+          class="flex items-center justify-between border rounded-md bg-white dark:bg-gray-800"
+        >
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Cari Surah..."
+            class="pl-4 pr-2 py-2 w-40 text-sm focus:outline-none"
+          />
+          <button class="p-2">
+            <span class="material-symbols-outlined text-[24px] leading-none">
+              search
+            </span>
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <main class="container mx-auto py-20 max-w-4xl">
+      <ul id="daftar-surah" class="space-y-4 text-lg"></ul>
+    </main>
+
+    <script>
+      let semuaSurah = [];
+
+      // Fungsi untuk render daftar surah
+      function tampilkanSurah(data) {
+        const daftar = document.getElementById("daftar-surah");
+        daftar.innerHTML = "";
+
+        data.forEach((surah) => {
+          const li = document.createElement("li");
+          li.classList.add("border-b", "pb-2");
+
+          const audioId = `audio-${surah.nomor}`;
+
+          li.innerHTML = `
+        <div class="flex justify-between p-2 items-center cursor-pointer">
+          <div>
+            <span class="text-md font-semibold text-base">${surah.nomor}. ${
+              surah.nama_latin
+            }</span><br />
+            <span class="text-sm text-gray-600 dark:text-white">${surah.jumlah_ayat} ayat</span>
+          </div>
+          <div class="text-right text-xl font-arabic">${surah.nama}</div>
+        </div>
+        <div class="audio-container mt-2 hidden" id="${audioId}">
+          <audio controls class="w-full">
+            <source src="https://santrikoding.com/storage/audio/${String(
+              surah.nomor
+            ).padStart(3, "0")}.mp3" type="audio/mpeg" />
+            Browser Anda tidak mendukung pemutar audio.
+          </audio>
+        </div>
+      `;
+
+          li.addEventListener("click", () => {
+            document.querySelectorAll(".audio-container").forEach((el) => {
+              const audio = el.querySelector("audio");
+              if (audio) audio.pause();
+              el.classList.add("hidden");
+            });
+
+            const audioBox = li.querySelector(`#${audioId}`);
+            const audioElement = audioBox.querySelector("audio");
+            audioBox.classList.remove("hidden");
+
+            audioElement.currentTime = 0;
+            audioElement.play().catch((err) => {
+              console.warn("Autoplay diblokir browser:", err);
+            });
+          });
+
+          daftar.appendChild(li);
+        });
+      }
+
+      // Ambil data saat awal
+      fetch("https://quran-api.santrikoding.com/api/surah")
+        .then((res) => res.json())
+        .then((data) => {
+          semuaSurah = data;
+          tampilkanSurah(semuaSurah);
+        })
+        .catch((err) => console.error(err));
+
+      // Fitur pencarian langsung saat mengetik
+      document
+        .getElementById("searchInput")
+        .addEventListener("input", function () {
+          const keyword = this.value.trim().toLowerCase();
+
+          const hasil = semuaSurah.filter(
+            (surah) =>
+              surah.nomor.toString().includes(keyword) ||
+              surah.nama_latin.toLowerCase().includes(keyword) ||
+              surah.nama.toLowerCase().includes(keyword)
+          );
+
+          tampilkanSurah(hasil);
+        });
+
+      // Dark Mode
+      const darkToggle = document.querySelector("#dark-toggle");
+      const html = document.querySelector("html");
+      // 🔁 Saat halaman dimuat, cek preferensi
+      if (localStorage.getItem("theme") === "dark") {
+        html.classList.add("dark");
+        darkToggle.checked = true;
+      }
+    </script>
+
+    <style>
+      /* Font Arabic via Google Fonts Amiri */
+      @import url("https://fonts.googleapis.com/css2?family=Amiri&display=swap");
+      .font-arabic {
+        font-family: "Amiri", serif;
+      }
+    </style>
+  </body>
+</html>
